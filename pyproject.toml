@@ -6,9 +6,10 @@ build-backend = "setuptools.build_meta"
 name = "minesweeper-challenge"
 version = "1.0.0"
 description = "Minesweeper Neighbouring Mines Counter - DataSec Challenge"
-readme = "SECURE_BY_DEFAULT.md"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "requests>=2.31.0",
+]
 
 [project.optional-dependencies]
 dev = [
@@ -20,7 +21,7 @@ dev = [
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["."]
+testpaths = ["ejercicio_1", "ejercicio_2"]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
@@ -53,4 +54,27 @@ ignore = [
 line-length = 100
 target-version = ["py311"]
 include = '\.pyi?$'
+
+[tool.coverage.run]
+source = ["ejercicio_1", "ejercicio_2"]
+omit = [
+    "test_*.py",
+    "*/tests/*",
+    "*/__pycache__/*",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+    "@abstractmethod",
+]
+fail_under = 80
+precision = 2
+show_missing = true
+skip_covered = false
 

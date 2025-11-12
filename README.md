@@ -1,143 +1,248 @@
-# Minesweeper Challenge - Ejercicio 1
+# Solución Técnica - Challenge Mercado Libre DataSerc
 
-Implementación de la función `count_neighbouring_mines` para el desafío de DataSec de Mercado Libre.
+## 📋 Información General
 
-## Descripción
+Este documento describe la estructura de la solución y cómo ejecutar cada ejercicio.
 
-Esta solución implementa un contador de minas adyacentes para un tablero de Buscaminas. La función recibe una matriz 2D donde:
-- `0` representa una celda vacía
-- `1` representa una mina
+---
 
-Y devuelve una matriz donde:
-- Las celdas con minas (`1`) se mapean a `9`
-- Las celdas vacías (`0`) contienen el conteo de minas adyacentes (0-8)
+## 📁 Estructura de la Entrega
 
-## Requisitos
-
-- Python 3.11.6 o superior
-- pip (gestor de paquetes de Python)
-
-## Instalación
-
-1. Instalar las dependencias:
-```bash
-pip install -r requirements.txt
+```
+entrega/
+├── README.md                    # Este archivo
+├── ejercicio_1/                # Ejercicio 1: Buscaminas
+├── ejercicio_2/                # Ejercicio 2: API REST - Mejor Serie por Género
+├── ejercicio_3/                # Ejercicio 3: SQL - Reporte de fallos en campañas
+└── ejercicio_4/                # Ejercicio 4: CLI - Resumen de texto con IA
 ```
 
-2. (Opcional) Instalar pre-commit hooks para validación automática:
+---
+
+## 🎯 Ejercicio 1: Buscaminas - Número de Minas Vecinas
+
+### Archivos incluidos:
+- `solution_minesweeper.py` - Solución del ejercicio
+- `test_solution_minesweeper.py` - Tests unitarios
+- `README.md` - Documentación y ejemplos de uso
+
+### Ejecutar Tests:
 ```bash
-pip install pre-commit
-pre-commit install
+cd ejercicio_1
+pytest test_solution_minesweeper.py
 ```
 
-## Uso
-
-### Uso básico
-
+### Ejecutar Solución:
 ```python
 from solution_minesweeper import count_neighbouring_mines
 
-board = [
-    [0, 1, 0],
-    [0, 0, 0],
-    [1, 0, 0]
-]
-
+board = [[0,1,0,0],[0,0,1,0],[0,1,0,1],[1,1,0,0]]
 result = count_neighbouring_mines(board)
-# Resultado: [[1, 9, 1], [2, 2, 1], [9, 1, 0]]
+print(result)
+# Salida: [[1,9,2,1],[2,3,9,2],[3,9,4,9],[9,9,3,1]]
 ```
 
-### Ejecutar tests
+---
 
+## 🎯 Ejercicio 2: API REST - Mejor Serie por Género
+
+### Archivos incluidos:
+- `solution_best_in_genre.py` - Solución principal
+- `solution_best_in_genre_time_script.py` - Script con análisis de tiempo
+- `test_solution_best_in_genre.py` - Tests unitarios
+- `ejemplo_uso.py` - Ejemplos de uso
+- `COMO_EJECUTAR.md` - Guía detallada de ejecución
+- `README.md` - Documentación general
+- `EXPLICACIONES_SOLUCION.md` - Explicaciones detalladas
+- `EXPLICACION_V3.md` - Explicaciones de la versión 3
+
+### Requisitos:
 ```bash
-pytest test_solution_minesweeper.py -v
+pip install requests pytest
 ```
 
-O con cobertura:
-
+### Ejecutar Tests:
 ```bash
-pytest test_solution_minesweeper.py --cov=solution_minesweeper --cov-report=html
+cd ejercicio_2
+pytest test_solution_best_in_genre.py
 ```
 
-## Estructura del Proyecto
-
-```
-.
-├── solution_minesweeper.py      # Implementación principal
-├── test_solution_minesweeper.py # Tests unitarios
-├── .pre-commit-config.yaml      # Configuración de pre-commit hooks
-├── requirements.txt              # Dependencias de Python
-├── pyproject.toml               # Configuración del proyecto
-├── SECURE_BY_DEFAULT.md         # Documentación de decisiones de seguridad
-└── README.md                    # Este archivo
+### Ejecutar Solución:
+```bash
+cd ejercicio_2
+python solution_best_in_genre.py Action
+# O con otros géneros:
+python solution_best_in_genre.py "Sci-Fi"
+python solution_best_in_genre.py Comedy
 ```
 
-## Características de Seguridad
-
-- ✅ Validación exhaustiva de entrada
-- ✅ Inmutabilidad (no modifica la entrada)
-- ✅ Sin uso de `eval()` o `exec()`
-- ✅ Límites de recursos (máximo 10M celdas)
-- ✅ Manejo seguro de errores
-- ✅ Type hints y documentación completa
-
-Ver `SECURE_BY_DEFAULT.md` para más detalles sobre las decisiones de seguridad.
-
-## Tests
-
-Los tests cubren:
-- Funcionalidad básica
-- Casos extremos (1x1, 1xN, Nx1, tableros vacíos)
-- Casos de error (entrada inválida, tableros no rectangulares)
-- Tableros grandes (pruebas de rendimiento)
-- Inmutabilidad (verificación de que la entrada no se modifica)
-
-## Pre-commit Hooks
-
-Los hooks de pre-commit verifican:
-- Formato de código (Black)
-- Linting (Ruff)
-- Detección de `eval()`/`exec()` (bloqueado por seguridad)
-- Detección de claves privadas
-- Archivos grandes
-- Conflictos de merge
-
-## Ejemplos
-
-### Ejemplo 1: Tablero básico
-```python
-board = [[0, 1, 0], [0, 0, 0], [1, 0, 0]]
-result = count_neighbouring_mines(board)
-# [[1, 9, 1], [2, 2, 1], [9, 1, 0]]
+### Ver ejemplos de uso:
+```bash
+cd ejercicio_2
+python ejemplo_uso.py
 ```
 
-### Ejemplo 2: Tablero 1x1
-```python
-board = [[1]]
-result = count_neighbouring_mines(board)
-# [[9]]
+**Nota:** La solución requiere conexión a internet para acceder a la API de HackerRank.
+
+---
+
+## 🎯 Ejercicio 3: SQL - Reporte de fallos en campañas publicitarias
+
+### Archivos incluidos:
+- `applicant_query.sql` - Solución completa con creación de tablas, validaciones y consulta
+- `test_solution.sqlite.sql` - Script de validación para SQLite
+- `test_solution.sh` - Script bash para ejecutar la validación automáticamente
+- `README.md` - Documentación detallada con explicaciones de seguridad
+- `PROMPT.md` - Prompt con consideraciones de seguridad SQL
+
+### Requisitos:
+- SQLite3 instalado
+
+### Ejecutar Validación:
+```bash
+cd ejercicio_3
+chmod +x test_solution.sh
+./test_solution.sh
 ```
 
-### Ejemplo 3: Tablero sin minas
-```python
-board = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]
-result = count_neighbouring_mines(board)
-# [[0, 0, 0], [0, 0, 0], [0, 0, 0]]
+### Ejecutar Solución Manualmente:
+```bash
+cd ejercicio_3
+sqlite3 test_database.db < applicant_query.sql
 ```
 
-## Manejo de Errores
+### Resultado Esperado:
+```
+customer          failures
+Whitney Ferrero  6
+```
 
-La función lanza las siguientes excepciones:
+**Nota importante:** Solo debe aparecer Whitney Ferrero con 6 fallos. Dickie Romera tiene exactamente 3 fallos, por lo que NO debe aparecer (la condición es `> 3`, no `>= 3`).
 
-- `TypeError`: Si la entrada no es una lista
-- `ValueError`: Si el tablero no es rectangular, contiene valores inválidos, o excede el tamaño máximo
+### Características de Seguridad Implementadas:
+- ✅ Foreign Key constraints para integridad referencial
+- ✅ CHECK constraints para validación de formatos y valores
+- ✅ Índices para optimización de consultas
+- ✅ Validación de formato de fecha (VARCHAR con patrón)
+- ✅ Validación de valores permitidos en campos críticos
 
-## Rendimiento
+---
 
-- Complejidad temporal: O(N×M) donde N y M son las dimensiones del tablero
-- Complejidad espacial: O(N×M) para la matriz de resultado
-- Optimizado para tableros de hasta 10,000,000 de celdas
+## 🎯 Ejercicio 4: CLI - Resumen de texto con IA
 
-## Licencia
+### Archivos incluidos:
+- `solution_summarizer.go` - Solución en Go
+- `test_solution.sh` - Script de test completo
+- `test_short.txt` - Archivo de prueba para resumen corto
+- `test_medium.txt` - Archivo de prueba para resumen de párrafo
+- `test_bullet.txt` - Archivo de prueba para resumen en viñetas
+- `test_prompt_injection.txt` - Archivo de prueba para validación de seguridad
+- `README_TESTS.md` - Documentación de tests
 
-Este código es parte de un desafío técnico y está destinado únicamente para evaluación.
+### Requisitos:
+- Go 1.22 o superior instalado
+- Conexión a internet (para acceder a la API de Hugging Face)
+- (Opcional) Variable de entorno `HF_API_TOKEN` para mejor rendimiento
+
+### Compilar:
+```bash
+cd ejercicio_4
+go build -o summarizer solution_summarizer.go
+```
+
+### Ejecutar Tests:
+```bash
+cd ejercicio_4
+chmod +x test_solution.sh
+./test_solution.sh
+```
+
+### Ejecutar Solución:
+```bash
+cd ejercicio_4
+
+# Resumen corto
+go run solution_summarizer.go --input test_short.txt --type short
+
+# Resumen de párrafo
+go run solution_summarizer.go --input test_medium.txt --type medium
+
+# Resumen en viñetas
+go run solution_summarizer.go --input test_bullet.txt --type bullet
+
+# Con verbose
+go run solution_summarizer.go --input test_short.txt --type short --verbose
+
+# Con argumento posicional
+go run solution_summarizer.go -t short test_short.txt
+```
+
+### Tipos de Resumen Soportados:
+- `short`: Resumen corto (1-2 oraciones)
+- `medium`: Resumen de párrafo (3-5 oraciones)
+- `bullet`: Resumen en viñetas (lista con puntos)
+
+---
+
+## 🧪 Ejecutar Todos los Tests
+
+### Python (Ejercicios 1 y 2):
+```bash
+# Desde la raíz del proyecto original
+pytest ejercicio_1/ ejercicio_2/
+```
+
+### SQL (Ejercicio 3):
+```bash
+cd ejercicio_3
+./test_solution.sh
+```
+
+### Go (Ejercicio 4):
+```bash
+cd ejercicio_4
+./test_solution.sh
+```
+
+---
+
+## 📝 Notas Importantes
+
+1. **Dependencias:**
+   - Python 3.11 o superior con `requests` y `pytest`
+   - SQLite3
+   - Go 1.22 o superior
+
+2. **Configuración del Proyecto (Python):**
+   - El proyecto incluye un archivo `pyproject.toml` en la raíz que configura:
+     - Dependencias del proyecto (`requests>=2.31.0`)
+     - Dependencias de desarrollo (`pytest`, `pytest-cov`, `ruff`, `black`, `pre-commit`)
+     - Configuración de pytest para ejecutar tests en `ejercicio_1` y `ejercicio_2`
+     - Configuración de ruff (linter) y black (formateador)
+     - Configuración de coverage con umbral mínimo del 80%
+   - Para instalar dependencias:
+     ```bash
+     pip install -e .
+     # O para desarrollo:
+     pip install -e ".[dev]"
+     ```
+   - Para ejecutar tests desde la raíz:
+     ```bash
+     pytest
+     ```
+
+3. **Conexión a Internet:**
+   - Ejercicio 2 requiere conexión para acceder a la API de HackerRank
+   - Ejercicio 4 requiere conexión para acceder a la API de Hugging Face
+
+4. **Permisos de Ejecución:**
+   - Los scripts `.sh` pueden requerir permisos de ejecución: `chmod +x script.sh`
+
+5. **Documentación:**
+   - Cada ejercicio incluye su propio README con instrucciones detalladas
+   - Los archivos de documentación adicionales están incluidos para referencia
+
+---
+
+**Fecha de creación de esta entrega:** Noviembre 2025
+

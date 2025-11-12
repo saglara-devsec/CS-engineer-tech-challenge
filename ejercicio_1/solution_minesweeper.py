@@ -42,6 +42,11 @@ def count_neighbouring_mines(board: list) -> list:
     if not board:
         return []
     
+    # Validate that all rows are lists BEFORE accessing board[0] as a list
+    for i, row in enumerate(board):
+        if not isinstance(row, list):
+            raise TypeError(f"Row {i} must be a list")
+    
     # Validate rectangular structure and values
     if not board[0]:
         # All rows are empty
@@ -54,8 +59,6 @@ def count_neighbouring_mines(board: list) -> list:
     
     # Check if all rows have the same length
     for i, row in enumerate(board):
-        if not isinstance(row, list):
-            raise TypeError(f"Row {i} must be a list")
         if len(row) != num_cols:
             raise ValueError(
                 f"Board must be rectangular: row {i} has length {len(row)}, "

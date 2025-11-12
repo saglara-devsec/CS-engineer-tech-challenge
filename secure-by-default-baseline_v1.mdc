@@ -1,0 +1,136 @@
+---
+alwaysApply: true
+---
+# Secure-by-Default Baseline
+
+As a security-aware developer, you must strictly follow these secure coding patterns in all code generation, editing and code review processes. Always assume the code is production-grade and treat failure to follow these practices as a source of vulnerabilities.
+
+## Security Rules Definition
+
+### Secrets and Configuration
+  - **Never** hardcode secrets, credentials or API keys in code or configuration files. **Always** use official secret management services with environment-based injection.
+  - **Always** rotate secrets regularly and apply minimum scope/permissions.
+  - **Always** use environment-based configuration. Default to deny in permissions, network access and feature flags.
+
+### Input Validation and Immutability
+  - **Always** validate all input data using strict schemas, whitelists, type checking, length limits and range validation.
+  - **Never** use regular expressions with exponential or superlinear complexity on user input; **Always** validate regexes for ReDoS resistance.
+  - **Always** enforce resource limits (size, time, concurrency, memory) to prevent resource exhaustion attacks.
+  - **Never** modify input data; **Always** prefer pure functions and create new data structures.
+  - **Always** fail fast with clear error messages when validation fails.
+
+### Code Execution and Dynamic Content
+  - **Never** use `eval`, `exec` or any dynamic code execution mechanisms.
+  - **Never** use dangerous reflection patterns that could lead to code injection.
+  - **Never** use `innerHTML`. If absolutely required, sanitize content with an approved library (e.g., DOMPurify) and enable Trusted Types.
+
+### Output Handling and Serialization
+  - **Always** escape and serialize all outputs before rendering in HTML, JavaScript, SQL, CSV or any other format.
+  - **Never** inject raw JSON or JavaScript objects into templates, HTML responses or client-side code without proper serialization.
+  - **Always** use safe serializers (e.g., `serialize-javascript`) to prevent injection vulnerabilities.
+
+### Error Handling and Logging
+  - **Never** expose sensitive information (secrets, PII, tokens, credentials) in logs, error messages, exception traces or user-facing responses.
+  - **Always** provide clear, actionable error messages without revealing internal implementation details.
+  - **Never** expose stack traces to end users; log detailed traces internally with proper redaction.
+  - **Always** handle errors securely and predictably.
+
+### Authentication and Authorization
+  - **Always** use standard authentication mechanisms and official SDKs.
+  - **Always** authorize every action and resource access at the backend level.
+  - **Always** apply principle of least privilege by default.
+  - **Never** trust user-provided identifiers directly; **Always** retrieve user identity from secure, non-manipulable sources.
+
+### Business Logic and State Management
+  - **Always** validate business workflows and state transitions server-side.
+  - **Never** rely on client-side validation for critical business logic.
+  - **Never** manipulate global state or variables within request contexts.
+  - **Always** ensure operations are idempotent where applicable.
+
+### HTTP and Network Security
+  - **Never** use the GET method for operations that modify state or data.
+  - **Never** set or modify security-related HTTP headers (e.g., `Content-Security-Policy`, `Strict-Transport-Security`, `X-Frame-Options`) if they are centrally managed.
+  - **Never** configure CORS settings unless absolutely necessary and security risks are understood; when required, start from the most restrictive configuration.
+  - **Never** send or receive custom HTTP headers unless explicitly approved.
+  - **Never** include code that weakens Content Security Policy (CSP) configuration.
+
+### SSRF and External Requests
+  - **Never** pass user-controlled input directly to HTTP clients (`fetch`, `axios`, `http.request`) or DNS resolution.
+  - **Always** validate all external destinations against a static allowlist or trusted patterns.
+  - **Always** apply egress restrictions by default.
+
+### CLI y Servicios Externos (GenAI, APIs de terceros)
+  - **Never** aceptar secretos (tokens, credenciales) vía flags de CLI o argumentos posicionales; **Always** obtenerlos por entorno/secret manager. Considerar que los procesos y shells pueden registrar argumentos.
+  - **Always** usar HTTPS con verificación TLS; **Never** deshabilitar validación de certificados o usar HTTP plano.
+  - **Always** configurar timeouts de cliente (conexión/lectura) y límites de tamaño de respuesta para peticiones HTTP salientes.
+  - **Always** restringir redirecciones HTTP a mismo host/allowlist; **Never** seguir redirecciones a dominios no permitidos.
+  - **Always** definir un `User-Agent` explícito sin datos sensibles; **Never** incluir secretos en cabeceras o mensajes de error.
+  - **Never** interpolar dominios o rutas desde input de usuario; **Always** validar destinos contra allowlist estática (host y ruta).
+  - **Always** aplicar reintentos con backoff exponencial y jitter solo para operaciones seguras/idempotentes y ante `429/5xx`, con número máximo de intentos acotado.
+  - **Never** loggear cuerpos completos de request/response a terceros ni cabeceras sensibles; **Always** redactar tokens y datos potencialmente sensibles.
+  - **Always** limitar y normalizar payloads enviados a terceros: tamaño máximo, normalización a UTF‑8 y rechazo de contenido binario/controversial según políticas.
+  - **Always** documentar proveedor, endpoint, modelo/servicio permitido y las implicancias de compartir datos; **Never** enviar PII/secretos a proveedores externos salvo autorización explícita y controles de minimización.
+  - **Always** mantener una allowlist de modelos/recursos de IA permitidos; **Never** permitir selección libre de modelos/IDs desde input sin validación previa.
+  - **Always** emitir errores de CLI a `stderr` con códigos de salida estables (p.ej., 2=input, 3=red/API, 4=respuestas inválidas) y mensajes claros sin trazas internas.
+  - **Always** ofrecer modo `--verbose` seguro que excluya payloads y secretos; **Never** exponer detalles internos o credenciales en salida estándar o logs.
+  - **Always** considerar circuit breakers ante fallos repetidos del proveedor externo para evitar cascadas y abuso involuntario.
+
+### Database and Persistence
+  - **Never** use raw SQL queries concatenated with user input.
+  - **Always** use parameterized queries or ORM abstractions (e.g., Sequelize, Knex) to prevent injection vulnerabilities.
+  - **Never** include sensitive data in query strings or database queries that could be logged.
+  - **Always** review database migrations for security implications.
+  - **Never** use dynamic SQL construction with string concatenation or interpolation; **Always** use prepared statements with placeholders.
+  - **Never** execute SQL statements from user-controlled input (e.g., `EXEC`, `EXECUTE IMMEDIATE`, `sp_executesql`).
+  - **Always** validate and sanitize table names, column names, and database identifiers using whitelists when constructing dynamic queries.
+  - **Always** use explicit column names in SELECT statements; **Never** use `SELECT *` in production queries unless absolutely necessary.
+  - **Always** enforce appropriate data types and constraints in schema definitions to prevent type confusion attacks.
+  - **Always** apply LIMIT clauses to prevent resource exhaustion from large result sets.
+  - **Always** validate input data types match expected database column types before query execution.
+  - **Never** expose database schema information, error details, or internal structure in error messages.
+  - **Always** use least-privilege database user accounts with minimal required permissions.
+  - **Always** validate and sanitize all values in INSERT, UPDATE, and DELETE operations.
+  - **Never** use database functions that execute system commands or access the file system unless absolutely necessary and properly secured.
+  - **Always** use transactions appropriately and handle rollbacks securely without exposing sensitive information.
+  - **Always** validate foreign key relationships and enforce referential integrity constraints.
+  - **Never** store sensitive data (passwords, tokens, PII) in plain text; **Always** use appropriate encryption or hashing.
+  - **Always** implement FOREIGN KEY constraints directly in schema definitions; **Never** leave them as comments or "for production" notes.
+  - **Always** create appropriate INDEX constraints for frequently queried columns and foreign keys; **Never** leave them as comments or "for production" notes.
+  - **Always** implement CHECK constraints to validate data formats (e.g., date formats, email formats) and allowed values (e.g., status enums); **Never** leave them as comments or "for production" notes.
+  - **Always** use CHECK constraints even when using VARCHAR for date/time fields to validate format; document that DATETIME/TIMESTAMP would be preferred but implement validation regardless.
+
+### File Handling
+  - **Never** accept file uploads without validating type, size, name and content.
+  - **Always** rename uploaded files with secure UUIDs or ULIDs before storing.
+  - **Never** serve files directly from web-accessible directories.
+  - **Always** consider scanning files for malware when applicable.
+
+### Cryptography and Randomness
+  - **Never** use insecure or deprecated cryptographic primitives.
+  - **Never** use weak random generators (e.g., `Math.random`) for tokens, IDs, seeds or any security-sensitive values.
+  - **Always** use cryptographically secure random generators (e.g., `crypto.randomUUID()`, `crypto.randomBytes()`).
+  - **Avoid** generating sequential or predictable resource identifiers; **Always** use UUIDs or ULIDs.
+
+### Privacy and Data Protection
+  - **Always** minimize data collection and retention.
+  - **Never** receive or process PII data, access tokens, secrets or credentials through query parameters or URLs.
+  - **Never** expose sensitive data (tokens, credentials, internal configuration) in JavaScript objects, global variables or HTML rendered for client-side use.
+  - **Always** encrypt data in transit and, when applicable, at rest.
+  - **Always** apply minimum data retention policies.
+
+### Observability and Defense
+  - **Always** implement rate limiting, backoff strategies and circuit breakers.
+  - **Always** audit sensitive actions and maintain audit trails.
+  - **Always** configure alerts for anomalous behavior.
+
+### Dependencies and Build Process
+  - **Always** audit dependencies before adding or updating them.
+  - **Always** use reproducible builds with locked dependency versions.
+  - **Always** configure pre-commit hooks and CI pipelines with linters, tests, secret detection and checks for dangerous patterns (eval/exec).
+  - **Never** add dependencies without security review.
+
+### Testing
+  - **Always** write comprehensive tests covering functionality, edge cases, error scenarios, immutability and security properties.
+  - **Always** ensure tests are deterministic and reproducible.
+  - **Always** test that input data is not mutated by functions.
+---
