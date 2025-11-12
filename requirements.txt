@@ -1,0 +1,14 @@
+# Python dependencies for Minesweeper challenge
+# Python 3.11.6
+
+# Testing
+pytest>=7.4.0
+pytest-cov>=4.1.0
+
+# Code quality
+ruff>=0.1.9
+black>=24.2.0
+
+# Pre-commit hooks
+pre-commit>=3.5.0
+
